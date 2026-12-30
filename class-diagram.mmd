@@ -1,0 +1,510 @@
+classDiagram
+direction TB
+class Antivirus {
+  +Antivirus()
+  +Antivirus(where: const Position&)
+  +attack(target: const Attack∗) int
+  +applyEffect(attacks: const vector~Attack∗~&) void
+}
+class Attack {
+  <<abstract>>
+  -activeCount: int$
+  -type: AttackType
+  -health: int
+  -maxHealth: int
+  -speed: float
+  -damage: int
+  -earning: int
+  -path: const Path∗
+  -distanceTravelled: float
+  -reachedEnd: bool
+  -slowFactor: float
+  -slowTimer: float
+  -revealTimer: float
+  #setStats(newMaxHealth: int, newSpeed: float, newDamage: int, newEarning: int) void
+  #move(deltaTime: float) void
+  #isRevealed() bool
+  +Attack()
+  +Attack(attackType: AttackType, attackPath: const Path∗)
+  +~Attack()
+  +draw(window: sf::RenderWindow&) void
+  +takeDamage(amount: int) void
+  +slowDown(factor: float, seconds: float) void
+  +reveal(seconds: float) void
+  +isHidden() bool
+  +splitsOnDeath() bool
+  +getBudgetDrain() int
+  +getDistanceTravelled() float
+  +setDistanceTravelled(distance: float) void
+  +getType() AttackType
+  +getHealth() int
+  +getDamage() int
+  +getEarning() int
+  +isDead() bool
+  +hasReachedEnd() bool
+  +getActiveCount()$ int
+}
+class AttackFactory {
+  +create(type: AttackType, path: const Path∗)$ Attack∗
+  -AttackFactory()
+}
+class Button {
+  -label: string
+  -x: float
+  -y: float
+  -width: float
+  -height: float
+  -color: sf::Color
+  -enabled: bool
+  +Button()
+  +Button(text: const string&, px: float, py: float, w: float, h: float, buttonColor: const sf::Color&)
+  +contains(px: float, py: float) bool
+  +contains(point: const sf::Vector2f&) bool
+  +isClicked(event: const sf::Event&) bool
+  +draw(window: sf::RenderWindow&, font: const sf::Font&) void
+  +setEnabled(value: bool) void
+  +isEnabled() bool
+  +getLabel() string
+}
+class ClosestTarget {
+  +chooseTarget(attacks: const vector~Attack∗~&, towerPos: const Position&) Attack∗
+}
+class CoreServer {
+  -integrity: int
+  +CoreServer()
+  +takeHit(damage: int) void
+  +isBreached() bool
+  +getIntegrity() int
+}
+class DDoSBot {
+  +DDoSBot(path: const Path∗)
+  +update(deltaTime: float) void
+}
+class DefenseTool {
+  <<abstract>>
+  -type: ToolType
+  -cost: int
+  -totalSpent: int
+  -range: float
+  -damage: int
+  -fireRate: float
+  -cooldown: float
+  -level: int
+  #setStats(newCost: int, newRange: float, newDamage: int, newFireRate: float) void
+  #canReach(enemy: const Attack∗) bool
+  +DefenseTool()
+  +DefenseTool(toolType: ToolType, where: const Position&)
+  +update(deltaTime: float) void
+  +draw(window: sf::RenderWindow&) void
+  +attack(target: const Attack∗)* int
+  +applyEffect(attacks: const vector~Attack∗~&)* void
+  +canFire() bool
+  +resetCooldown() void
+  +upgrade() void
+  +upgrade(levels: int) void
+  +getUpgradeCost() int
+  +getSellValue() int
+  +isMaxLevel() bool
+  +getType() ToolType
+  +getCost() int
+  +getRange() float
+  +getDamage() int
+  +getLevel() int
+}
+class Firewall {
+  +Firewall()
+  +Firewall(where: const Position&)
+  +attack(target: const Attack∗) int
+  +applyEffect(attacks: const vector~Attack∗~&) void
+}
+class FirstTarget {
+  +chooseTarget(attacks: const vector~Attack∗~&, towerPos: const Position&) Attack∗
+}
+class Game {
+  -window: sf::RenderWindow
+  -font: sf::Font
+  -currentState: GameState∗
+  -suspendedState: GameState∗
+  -pendingState: GameState∗
+  -pendingAction: Action
+  -unlockedLevels: int
+  -loadFont() void
+  -applyPendingState() void
+  +Game()
+  +Game(title: const string&, width: unsigned int, height: unsigned int)
+  +~Game()
+  +run() void
+  +changeState(newState: GameState∗) void
+  +pushState(newState: GameState∗) void
+  +popState() void
+  +quit() void
+  +drawSuspendedState(target: sf::RenderWindow&) void
+  +getUnlockedLevels() int
+  +unlockLevel(level: int) void
+  +getFont() const sf::Font&
+  +getWindow() sf::RenderWindow&
+}
+class GameConfig {
+  <<utility>>
+  +WINDOW_WIDTH: const int$
+  +WINDOW_HEIGHT: const int$
+  +TILE_SIZE: const int$
+  +TOP_BAR_HEIGHT: const int$
+  +STARTING_BUDGET: const int$
+  +STARTING_INTEGRITY: const int$
+  +TOTAL_WAVES: const int$
+  +MAX_TOOL_LEVEL: const int$
+  +SELL_REFUND: const float$
+  -GameConfig()
+}
+class GameDisplay {
+  -font: const sf::Font∗
+  +SHOP_X: const int = 960$
+  +ITEM_Y: const int = 110$
+  +ITEM_HEIGHT: const int = 50$
+  +ITEM_GAP: const int = 60$
+  +BUTTON_Y: const int = 640$
+  +TOOL_COUNT: const int = 5$
+  +PANEL_Y: const int = 420$
+  +UPGRADE_Y: const int = 520$
+  +SELL_Y: const int = 575$
+  +SMALL_BUTTON_HEIGHT: const int = 45$
+  -drawText(window: sf::RenderWindow&, words: const string&, x: float, y: float, size: int, color: sf::Color) void
+  -drawBox(window: sf::RenderWindow&, x: float, y: float, width: float, height: float, color: sf::Color) void
+  -drawTopBar(window: sf::RenderWindow&, level: const Level&) void
+  -drawShop(window: sf::RenderWindow&, budget: int, selectedTool: int) void
+  -drawStartButton(window: sf::RenderWindow&, level: const Level&) void
+  -drawToolPanel(window: sf::RenderWindow&, tool: const DefenseTool∗, budget: int) void
+  -toolName(type: ToolType) string
+  +GameDisplay(gameFont: const sf::Font&)
+  +draw(window: sf::RenderWindow&, level: const Level&, selectedTool: int, chosen: const DefenseTool∗) void
+  +shopItemAt(mouseX: float, mouseY: float) int
+  +startButtonAt(mouseX: float, mouseY: float) bool
+  +upgradeButtonAt(mouseX: float, mouseY: float) bool
+  +sellButtonAt(mouseX: float, mouseY: float) bool
+}
+class GameEntity {
+  <<abstract>>
+  #position: Position
+  +GameEntity()
+  +GameEntity(startPosition: const Position&)
+  +~GameEntity()
+  +getPosition() Position
+  +setPosition(newPosition: const Position&) void
+  +update(deltaTime: float)* void
+  +draw(window: sf::RenderWindow&)* void
+}
+class GameOverState {
+  -won: bool
+  -score: int
+  -integrity: int
+  -wavesSurvived: int
+  -levelNumber: int
+  -firstButton: Button
+  -menuButton: Button
+  +GameOverState(owner: Game∗, hasWon: bool, finalScore: int, finalIntegrity: int, waves: int, number: int)
+  +handleEvent(event: const sf::Event&) void
+  +update(deltaTime: float) void
+  +draw(window: sf::RenderWindow&) void
+}
+class GameState {
+  <<abstract>>
+  #game: Game∗
+  +GameState()
+  +GameState(owner: Game∗)
+  +~GameState()
+  +handleEvent(event: const sf::Event&)* void
+  +update(deltaTime: float)* void
+  +draw(window: sf::RenderWindow&)* void
+}
+class Honeypot {
+  -lureCooldown: float
+  +Honeypot()
+  +Honeypot(where: const Position&)
+  +update(deltaTime: float) void
+  +attack(target: const Attack∗) int
+  +applyEffect(attacks: const vector~Attack∗~&) void
+}
+class HowToPlayState {
+  -backButton: Button
+  -drawText(window: sf::RenderWindow&, words: string, x: float, y: float, size: int, color: sf::Color) void
+  +HowToPlayState(owner: Game∗)
+  +handleEvent(event: const sf::Event&) void
+  +update(deltaTime: float) void
+  +draw(window: sf::RenderWindow&) void
+}
+class IDS {
+  +IDS()
+  +IDS(where: const Position&)
+  +attack(target: const Attack∗) int
+  +applyEffect(attacks: const vector~Attack∗~&) void
+}
+class Level {
+  -path: Path
+  -server: CoreServer
+  -player: Player
+  -waves: vector~Wave~
+  -levelNumber: int
+  -currentWave: int
+  -waveRunning: bool
+  -drainTimer: float
+  -attacks: vector~Attack∗~
+  -tools: vector~DefenseTool∗~
+  -projectiles: vector~Projectile∗~
+  -strategy: TargetingStrategy∗
+  +LEVEL_COUNT: const int = 2$
+  -buildWaves() void
+  -fireTools() void
+  -removeFinished() void
+  -splitWorm(worm: const Attack∗, list: vector~Attack∗~&) void
+  -drainBudget(deltaTime: float) void
+  -findTool(col: int, row: int) int
+  +Level(number: int)
+  +~Level()
+  +update(deltaTime: float) void
+  +draw(window: sf::RenderWindow&) void
+  +startNextWave() bool
+  +placeTool(type: ToolType, col: int, row: int) bool
+  +upgradeTool(col: int, row: int) bool
+  +sellTool(col: int, row: int) bool
+  +getToolAt(col: int, row: int) const DefenseTool∗
+  +isWaveRunning() bool
+  +isWon() bool
+  +isLost() bool
+  +getWaveNumber() int
+  +getLevelNumber() int
+  +getPlayer() const Player&
+  +getServer() const CoreServer&
+  +getPath() const Path&
+}
+class LevelSelectState {
+  -levelButtons: Button[Level::LEVEL_COUNT]
+  -backButton: Button
+  -drawCentered(window: sf::RenderWindow&, words: const string&, centerX: float, y: float, size: int, color: sf::Color) void
+  +LevelSelectState(owner: Game∗)
+  +handleEvent(event: const sf::Event&) void
+  +update(deltaTime: float) void
+  +draw(window: sf::RenderWindow&) void
+}
+class Malware {
+  +Malware(path: const Path∗)
+  +update(deltaTime: float) void
+}
+class MenuState {
+  -playButton: Button
+  -howToButton: Button
+  -exitButton: Button
+  -drawCentered(window: sf::RenderWindow&, words: const string&, centerX: float, y: float, size: int, color: sf::Color) void
+  +MenuState(owner: Game∗)
+  +handleEvent(event: const sf::Event&) void
+  +update(deltaTime: float) void
+  +draw(window: sf::RenderWindow&) void
+}
+class Path {
+  -cornerCols: vector~int~
+  -cornerRows: vector~int~
+  -points: vector~Position~
+  -totalLength: float
+  +COLS: const int = 16$
+  +ROWS: const int = 11$
+  -buildRoute(cols: const int[], rows: const int[], count: int) void
+  +Path(levelNumber: int)
+  +tileCenter(col: int, row: int) Position
+  +pointAt(distance: float) Position
+  +length() float
+  +isOnPath(col: int, row: int) bool
+  +isBuildable(col: int, row: int) bool
+}
+class PausedState {
+  -resumeButton: Button
+  -restartButton: Button
+  -menuButton: Button
+  -levelNumber: int
+  +PausedState(owner: Game∗, number: int)
+  +handleEvent(event: const sf::Event&) void
+  +update(deltaTime: float) void
+  +draw(window: sf::RenderWindow&) void
+}
+class Player {
+  -budget: int
+  -score: int
+  +Player()
+  +Player(startingBudget: int)
+  +getBudget() int
+  +getScore() int
+  +canAfford(cost: int) bool
+  +addScore(points: int) void
+  +addBudget(amount: int) void
+  +spendBudget(cost: int) bool
+}
+class PlayingState {
+  -level: Level
+  -display: GameDisplay
+  -selectedTool: int
+  -selectedCol: int
+  -selectedRow: int
+  -handleClick(x: float, y: float) void
+  +PlayingState(owner: Game∗, levelNumber: int)
+  +handleEvent(event: const sf::Event&) void
+  +update(deltaTime: float) void
+  +draw(window: sf::RenderWindow&) void
+}
+class Position {
+  -x: float
+  -y: float
+  +Position()
+  +Position(x: float, y: float)
+  +getX() float
+  +getY() float
+  +setX(newX: float) void
+  +setY(newY: float) void
+  +operator+(other: const Position&) Position
+  +operator-(other: const Position&) Position
+  +operator∗(scale: float) Position
+  +operator==(other: const Position&) bool
+  +length() float
+  +distanceTo(other: const Position&) float
+  +toVector() sf::Vector2f
+}
+class Projectile {
+  -position: Position
+  -target: Attack∗
+  -damage: int
+  -speed: float
+  -finished: bool
+  +SPEED: const int = 400$
+  +Projectile(startPos: const Position&, targetAttack: Attack∗, damageAmount: int)
+  +update(deltaTime: float) void
+  +draw(window: sf::RenderWindow&) void
+  +isFinished() bool
+  +getTarget() Attack∗
+  +cancel() void
+}
+class Ransomware {
+  +DRAIN_PER_SECOND: const int = 10$
+  +Ransomware(path: const Path∗)
+  +update(deltaTime: float) void
+  +getBudgetDrain() int
+}
+class RateLimiter {
+  +RateLimiter()
+  +RateLimiter(where: const Position&)
+  +attack(target: const Attack∗) int
+  +applyEffect(attacks: const vector~Attack∗~&) void
+}
+class StrongestTarget {
+  +chooseTarget(attacks: const vector~Attack∗~&, towerPos: const Position&) Attack∗
+}
+class TargetingStrategy {
+  <<abstract>>
+  +TargetingStrategy()
+  +~TargetingStrategy()
+  +chooseTarget(attacks: const vector~Attack∗~&, towerPos: const Position&)* Attack∗
+}
+class ToolFactory {
+  +create(type: ToolType, where: const Position&)$ DefenseTool∗
+  +costOf(type: ToolType)$ int
+  -ToolFactory()
+}
+class Trojan {
+  +Trojan(path: const Path∗)
+  +update(deltaTime: float) void
+  +isHidden() bool
+}
+class Wave {
+  +MAX_ATTACKS: const int = 50$
+  -waveNumber: int
+  -reward: int
+  -spawnInterval: float
+  -spawnTimer: float
+  -nextToSpawn: int
+  -attackCount: int
+  -attacks: AttackType[MAX_ATTACKS]
+  +Wave()
+  +Wave(number: int, rewardMoney: int, interval: float)
+  +addAttack(type: AttackType) void
+  +addAttack(type: AttackType, count: int) void
+  +operator&lt;&lt;(type: AttackType) Wave&
+  +update(deltaTime: float, path: const Path∗) Attack∗
+  +isFinished() bool
+  +getWaveNumber() int
+  +getReward() int
+  +getAttackCount() int
+  +getRemaining() int
+}
+class Worm {
+  -small: bool
+  +Worm(path: const Path∗, isSmall: bool)
+  +update(deltaTime: float) void
+  +splitsOnDeath() bool
+  +isSmall() bool
+}
+class AttackType {
+  <<enumeration>>
+  MALWARE
+  DDOS_BOT
+  TROJAN
+  WORM
+  RANSOMWARE
+}
+class ToolType {
+  <<enumeration>>
+  FIREWALL
+  ANTIVIRUS
+  IDS
+  RATE_LIMITER
+  HONEYPOT
+}
+GameEntity <|-- Attack
+GameEntity <|-- DefenseTool
+Attack <|-- Malware
+Attack <|-- DDoSBot
+Attack <|-- Trojan
+Attack <|-- Worm
+Attack <|-- Ransomware
+DefenseTool <|-- Firewall
+DefenseTool <|-- Antivirus
+DefenseTool <|-- IDS
+DefenseTool <|-- RateLimiter
+DefenseTool <|-- Honeypot
+TargetingStrategy <|-- ClosestTarget
+TargetingStrategy <|-- FirstTarget
+TargetingStrategy <|-- StrongestTarget
+GameState <|-- MenuState
+GameState <|-- HowToPlayState
+GameState <|-- LevelSelectState
+GameState <|-- PlayingState
+GameState <|-- PausedState
+GameState <|-- GameOverState
+Game "1" *-- "0..3" GameState : owns screens
+GameState --> Game : game
+PlayingState "1" *-- "1" Level
+PlayingState "1" *-- "1" GameDisplay
+GameDisplay ..> Level : reads
+MenuState "1" *-- "3" Button
+LevelSelectState "1" *-- "3" Button
+HowToPlayState "1" *-- "1" Button
+PausedState "1" *-- "3" Button
+GameOverState "1" *-- "2" Button
+Level "1" *-- "1" Path
+Level "1" *-- "1" CoreServer
+Level "1" *-- "1" Player
+Level "1" *-- "10" Wave
+Level "1" *-- "0..*" Attack : creates and deletes
+Level "1" *-- "0..*" DefenseTool : creates and deletes
+Level "1" *-- "0..*" Projectile : creates and deletes
+Level "1" *-- "1" TargetingStrategy : strategy
+Attack "0..*" o-- "1" Path : walks along
+Projectile "0..*" --> "1" Attack : target
+GameEntity *-- Position
+Projectile *-- Position
+Path *-- Position
+Wave ..> AttackFactory : asks for attacks
+AttackFactory ..> Attack : creates
+Level ..> ToolFactory : places tools
+ToolFactory ..> DefenseTool : creates
+Wave --> AttackType
+DefenseTool --> ToolType
+note for AttackFactory "Factory pattern: Wave asks for a type,\nthe factory returns the right Attack child"
+note for TargetingStrategy "Strategy pattern: Level picks targets\nthrough the TargetingStrategy interface"
+note for GameState "State pattern: Game runs whichever\nscreen (state) is current"
